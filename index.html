@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HJI Carte+ Handheld Scanner Mockup</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Brand Color Palette from image_0b8ac3.png */
+        :root {
+            --carte-green: #00C16E;
+            --carte-teal-dark: #1A434E;
+            --carte-teal-hover: #123038;
+            --carte-bg-light: #F4F6F7;
+            --carte-border: #E2E8F0;
+        }
+
+        .brand-green-bg {
+            background-color: var(--carte-green);
+        }
+        .brand-green-text {
+            color: var(--carte-green);
+        }
+        .brand-green-border {
+            border-color: var(--carte-green);
+        }
+
+        .brand-teal-bg {
+            background-color: var(--carte-teal-dark);
+        }
+        .brand-teal-text {
+            color: var(--carte-teal-dark);
+        }
+        .brand-teal-border {
+            border-color: var(--carte-teal-dark);
+        }
+        
+        /* Scrollbar styles for the mobile screen */
+        .scanner-viewport::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scanner-viewport::-webkit-scrollbar-track {
+            background: #F4F6F7;
+        }
+        .scanner-viewport::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-[#0B1519] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Page Header -->
+    <header class="w-full bg-[#111C20] border-b border-[#1E2E35] py-4 px-6 flex justify-between items-center z-10 shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="brand-green-bg p-2 rounded-lg text-white font-bold text-lg flex items-center justify-center shadow-lg shadow-emerald-500/10">
+                <i class="fa-solid fa-square-poll-horizontal"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight flex items-center gap-2 text-white">
+                    CARTE<span class="brand-green-text font-extrabold">+</span> 
+                    <span class="text-[10px] bg-[#1E2E35] text-emerald-400 font-mono py-0.5 px-2 rounded border border-[#2E3F48]">Handheld v1.2.0</span>
+                </h1>
+                <p class="text-xs text-slate-400">Interactive Device Simulator • Mimicking Operator UI Colors (`image_0b8ac3.png` Theme)</p>
+            </div>
+        </div>
+        <div class="flex gap-4 items-center">
+            <div class="hidden md:flex flex-col text-right">
+                <span class="text-xs text-slate-400">Target Device Resolution:</span>
+                <span class="text-xs text-slate-300 font-mono font-bold">4.3" Screen (480 × 800 px)</span>
+            </div>
+            <a href="#prd-reference" class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 px-3 py-1.5 rounded transition font-medium">
+                <i class="fa-solid fa-book-open mr-1"></i> [PRD] Scanner UI
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Interactive Area -->
+    <main class="flex-grow w-full max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Guide & Simulator Controls -->
+        <div class="lg:col-span-4 bg-[#111C20] border border-[#1E2E35] rounded-2xl p-5 shadow-xl space-y-5">
+            <div>
+                <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-nodes text-emerald-400"></i> Simulator Control Bar
+                </h2>
+                <p class="text-xs text-slate-400">
+                    Control active workflow states and send simulated barcode streams as described in the <strong>"[PRD]: Scanner UI"</strong> document.
+                </p>
+            </div>
+
+            <!-- STEP 1: Active Mode Controller -->
+            <div class="border-t border-[#1E2E35] pt-4">
+                <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <span class="bg-emerald-500/10 text-emerald-400 py-0.5 px-1.5 rounded mr-1">NEW</span> 1. Set Active System Mode
+                </h3>
+                <p class="text-[11px] text-slate-400 mb-3">Syncs the active module on the scanner. Automatically filters and highlights corresponding barcodes below.</p>
+                
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="setSystemMode('fulfillment')" id="btn-mode-fulfillment" class="flex items-center gap-3 w-full bg-[#18272D] hover:bg-[#1E3038] text-slate-300 px-3 py-2.5 rounded-lg border border-[#23373F] transition-all text-left">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-600 shadow-inner block shrink-0" id="dot-mode-fulfillment"></span>
+                        <div class="flex-grow text-xs">
+                            <span class="font-bold block text-slate-100">Order Fulfillment</span>
+                            <span class="text-[10px] text-slate-400">For mapping order totes on putwall grid</span>
+                        </div>
+                        <i class="fa-solid fa-cart-shopping text-teal-400 text-sm"></i>
+                    </button>
+                    
+                    <button onclick="setSystemMode('inward')" id="btn-mode-inward" class="flex items-center gap-3 w-full bg-[#18272D] hover:bg-[#1E3038] text-slate-300 px-3 py-2.5 rounded-lg border border-[#23373F] transition-all text-left">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-600 shadow-inner block shrink-0" id="dot-mode-inward"></span>
+                        <div class="flex-grow text-xs">
+                            <span class="font-bold block text-slate-100">Material Inward</span>
+                            <span class="text-[10px] text-slate-400">For location, SKU, and Bin inward receipts</span>
+                        </div>
+                        <i class="fa-solid fa-basket-shopping text-emerald-400 text-sm"></i>
+                    </button>
+                    
+                    <button onclick="setSystemMode('cycle')" id="btn-mode-cycle" class="flex items-center gap-3 w-full bg-[#18272D] hover:bg-[#1E3038] text-slate-300 px-3 py-2.5 rounded-lg border border-[#23373F] transition-all text-left">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-600 shadow-inner block shrink-0" id="dot-mode-cycle"></span>
+                        <div class="flex-grow text-xs">
+                            <span class="font-bold block text-slate-100">Cycle Count</span>
+                            <span class="text-[10px] text-slate-400">For auditing active inventory locations</span>
+                        </div>
+                        <i class="fa-solid fa-clock-rotate-left text-blue-400 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Simulated Barcode Buttons (Context-aware) -->
+            <div class="border-t border-[#1E2E35] pt-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">2. Simulate Barcode Scans</h3>
+                    <span class="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-bold font-mono">LASER READY</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-3">These simulated barcodes become active and clickable when their respective mode is engaged above.</p>
+                
+                <div class="space-y-4">
+                    <!-- Fulfillment Scanners -->
+                    <div id="barcode-grp-fulfillment" class="space-y-2 p-2 rounded-lg bg-teal-500/5 border border-teal-500/10">
+                        <span class="text-[10px] font-bold text-teal-400 tracking-widest uppercase block"><i class="fa-solid fa-cart-shopping mr-1"></i> Fulfillment Barcodes</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="simulateScan('TOTE-908A')" id="btn-bc-t1" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group">
+                                <span class="text-[9px] brand-green-text font-semibold uppercase">Order Tote 1</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100 group-hover:text-emerald-400">T-091A</span>
+                            </button>
+                            <button onclick="simulateScan('TOTE-552X')" id="btn-bc-t2" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group">
+                                <span class="text-[9px] brand-green-text font-semibold uppercase">Order Tote 2</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100 group-hover:text-emerald-400">T-095C</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inward Scanners -->
+                    <div id="barcode-grp-inward" class="space-y-2 p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                        <span class="text-[10px] font-bold text-emerald-400 tracking-widest uppercase block"><i class="fa-solid fa-basket-shopping mr-1"></i> Material Inward Barcodes</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+                            <button onclick="simulateScan('LOC-A3-04')" id="btn-bc-i-loc" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-teal-400 font-semibold uppercase">Location Slot</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">LOC-A3-04</span>
+                            </button>
+                            <button onclick="simulateScan('SKU-7730219')" id="btn-bc-i-sku" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-blue-400 font-semibold uppercase">SKU (Inward SKU ID)</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">SKU-7730219</span>
+                            </button>
+                            <button onclick="simulateScan('BIN-9921')" id="btn-bc-i-bin" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-indigo-400 font-semibold uppercase">Bin ID</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">BIN-9921</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cycle Count Scanners -->
+                    <div id="barcode-grp-cycle" class="space-y-2 p-2 rounded-lg bg-blue-500/5 border border-blue-500/10">
+                        <span class="text-[10px] font-bold text-blue-400 tracking-widest uppercase block"><i class="fa-solid fa-arrows-spin mr-1"></i> Cycle Count Barcodes</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+                            <button onclick="simulateScan('LOC-B1-12')" id="btn-bc-c-loc" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-teal-400 font-semibold uppercase">Location Slot</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">LOC-B1-12</span>
+                            </button>
+                            <button onclick="simulateScan('SKU-1140921')" id="btn-bc-c-sku" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-blue-400 font-semibold uppercase">SKU (Cycle SKU ID)</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">SKU-1140921</span>
+                            </button>
+                            <button onclick="simulateScan('BIN-4402')" id="btn-bc-c-bin" class="bg-[#18272D] hover:bg-[#1E3038] text-slate-200 text-xs text-left p-2 rounded-lg border border-[#23373F] transition flex flex-col justify-between hover:border-emerald-500/50 group w-full">
+                                <span class="text-[9px] text-indigo-400 font-semibold uppercase">Bin ID</span>
+                                <span class="font-mono mt-0.5 font-bold text-slate-100">BIN-4402</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hardwired Guardrail test switches -->
+            <div class="border-t border-[#1E2E35] pt-4">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Simulate Network &amp; Hardware States</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-3 bg-[#18272D] p-2.5 rounded-lg border border-[#23373F] cursor-pointer select-none">
+                        <input type="checkbox" id="ptl-status" class="w-4 h-4 text-emerald-500 bg-[#0B1519] border-[#23373F] rounded focus:ring-0" checked onchange="togglePtlInfo()">
+                        <div class="flex-grow">
+                            <span class="text-xs font-medium block">Put-to-Light (PTL) Status</span>
+                            <span class="text-[10px] brand-green-text font-bold" id="ptl-status-txt">Fully Operational</span>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 bg-[#18272D] p-2.5 rounded-lg border border-[#23373F] cursor-pointer select-none">
+                        <input type="checkbox" id="tab-suffix" class="w-4 h-4 text-emerald-500 bg-[#0B1519] border-[#23373F] rounded focus:ring-0" checked>
+                        <div class="flex-grow">
+                            <span class="text-xs font-medium block">Hardware Suffix [TAB]</span>
+                            <span class="text-[10px] text-slate-400">Auto-focuses next empty field</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Column: Keyence BT-A600 Device Simulator -->
+        <div class="lg:col-span-8 flex flex-col items-center justify-center p-2">
+            
+            <!-- Simulated Physical Scanner Device Frame (Rugged Chassis remains dark, screen matches the light theme) -->
+            <div class="relative bg-[#1A252C] border-4 border-[#2E3C45] rounded-[48px] p-6 shadow-2xl flex flex-col items-center max-w-full scale-95 lg:scale-100 transition-all shadow-emerald-500/5" style="width: 540px;">
+                
+                <!-- TOP Laser Scan Glass Port & Status LEDs -->
+                <div class="w-full flex justify-between items-center mb-4 px-6">
+                    <div class="flex gap-1.5">
+                        <!-- Red Scanner LED indicators -->
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-900 shadow-inner transition-colors duration-200" id="status-led-scan"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-slate-900 shadow-inner" id="status-led-ready"></span>
+                    </div>
+                    <!-- Rugged Speaker/Ear grill -->
+                    <div class="w-20 h-1.5 bg-slate-800 rounded-full border border-slate-900"></div>
+                    <div class="text-[10px] font-mono text-[#546E7A] uppercase tracking-widest font-extrabold">KEYENCE</div>
+                </div>
+
+                <!-- Left Rugged Orange Scan Key Simulation -->
+                <button onclick="simulateGeneralScanButton()" class="absolute left-[-16px] top-1/4 w-4 h-16 bg-[#FF6A00] hover:bg-[#E05D00] rounded-l-lg border-y border-l border-[#2E3C45] shadow-md active:translate-x-1 focus:outline-none transition-all" title="Physical Orange Trigger Scan button"></button>
+                <!-- Right Rugged Orange Scan Key Simulation -->
+                <button onclick="simulateGeneralScanButton()" class="absolute right-[-16px] top-1/4 w-4 h-16 bg-[#FF6A00] hover:bg-[#E05D00] rounded-r-lg border-y border-r border-[#2E3C45] shadow-md active:-translate-x-1 focus:outline-none transition-all" title="Physical Orange Trigger Scan button"></button>
+
+                <!-- THE VIEWPORT: 480px width, 800px height exact simulator screen -->
+                <div class="relative bg-[#F4F6F7] rounded-2xl overflow-hidden border-2 border-slate-300 flex flex-col justify-between" style="width: 480px; height: 800px;">
+                    
+                    <!-- Screen Top Status Bar (Matches Carte+ clean header bar style) -->
+                    <div class="w-full bg-white px-4 py-2.5 flex justify-between items-center text-xs font-medium select-none border-b border-slate-200 text-[#5F7880] z-30 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="brand-green-text flex items-center gap-1 font-bold">
+                                <i class="fa-solid fa-wifi"></i> HJI-INTRA
+                            </span>
+                            <span class="text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-[#1A434E] font-mono font-bold" id="app-mode-tag">AZURE GATE</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-[11px] font-bold text-[#1A434E]" id="current-user-tag">UNAUTHORIZED</span>
+                            <div class="flex items-center gap-1.5 text-[#1A434E]">
+                                <span id="clock" class="font-bold">02:39 PM</span>
+                                <i class="fa-solid fa-battery-three-quarters text-emerald-500"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Embedded Alert/Notification Toasts -->
+                    <div id="device-toast" class="absolute top-14 left-4 right-4 bg-white border-l-4 border-[#1A434E] p-3 rounded-xl shadow-xl flex items-start gap-2.5 transform -translate-y-24 opacity-0 transition-all duration-300 ease-out z-50">
+                        <div class="brand-teal-text mt-0.5 animate-bounce" id="toast-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h5 class="text-xs font-bold text-[#1A434E]" id="toast-title">Notification</h5>
+                            <p class="text-[10px] text-[#5F7880] mt-0.5 font-medium leading-normal" id="toast-body">Scanner message payload details.</p>
+                        </div>
+                        <button onclick="dismissToast()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+
+                    <!-- Active Main Screen Container (Scrollable internally) -->
+                    <div class="scanner-viewport flex-grow overflow-y-auto flex flex-col relative bg-[#F4F6F7]" id="active-viewport">
+
+                        <!-- VIEW 1: AZURE AD LOGIN -->
+                        <div id="view-login" class="flex-grow flex flex-col justify-between p-6">
+                            <div class="space-y-6 mt-6">
+                                <div class="flex flex-col items-center text-center">
+                                    <!-- Carte+ Logo in image_0b8ac3.png styling -->
+                                    <div class="flex items-center gap-2.5 mb-3">
+                                        <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+                                            <path d="M12 5L28 21L44 5L36 0L28 8L20 0L12 5Z" fill="#00C16E"/>
+                                            <path d="M12 25L28 41L44 25L36 20L28 28L20 20L12 25Z" fill="#00C16E"/>
+                                        </svg>
+                                        <h2 class="text-2xl font-extrabold tracking-tight text-[#1A434E]">Carte<span class="brand-green-text font-black">+</span></h2>
+                                    </div>
+                                    <p class="text-xs text-[#5F7880] font-semibold">Enterprise Handheld Operations</p>
+                                </div>
+
+                                <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+                                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                                        <svg class="w-5 h-5" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0 0H11V11H0V0Z" fill="#F25022"/>
+                                            <path d="M12 0H23V11H12V0Z" fill="#7FBA00"/>
+                                            <path d="M0 12H11V23H0V12Z" fill="#01A6F0"/>
+                                            <path d="M12 12H23V23H12V12Z" fill="#FFB900"/>
+                                        </svg>
+                                        <span class="text-xs font-bold text-[#1A434E]">Sign in with Microsoft Azure</span>
+                                    </div>
+                                    <p class="text-[11px] text-[#5F7880] leading-relaxed">Access authorized exclusively for active HJI warehouse operators using enterprise Microsoft Single Sign-On.</p>
+                                    
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-[#5F7880] uppercase mb-1 tracking-wider">Microsoft Login ID</label>
+                                            <div class="relative">
+                                                <input type="email" id="login-email" value="operator.hji@carteplus.com" class="w-full bg-slate-50 border border-slate-200 text-[#1A434E] rounded-lg py-2 px-3 text-xs font-mono focus:border-[#1A434E] focus:outline-none focus:ring-1 focus:ring-[#1A434E]" placeholder="user@company.com">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-[#5F7880] uppercase mb-1 tracking-wider">Security PIN</label>
+                                            <div class="relative">
+                                                <input type="password" id="login-pin" value="••••••••" class="w-full bg-slate-50 border border-slate-200 text-[#1A434E] rounded-lg py-2 px-3 text-xs font-mono focus:border-[#1A434E] focus:outline-none focus:ring-1 focus:ring-[#1A434E]" placeholder="••••••••">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <button onclick="handleLogin()" class="w-full brand-teal-bg hover:bg-teal-900 active:bg-teal-950 text-white font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-teal-900/10 transition-all uppercase tracking-wider">
+                                    <i class="fa-solid fa-lock"></i> Secure Azure Login
+                                </button>
+                                <p class="text-[10px] text-slate-400 text-center font-semibold">Version 1.2.0-PROD • Licensed for Keyence BT-A600</p>
+                            </div>
+                        </div>
+
+                        <!-- VIEW 2: HOME PORTAL -->
+                        <div id="view-home" class="hidden flex-grow flex flex-col justify-between p-5 space-y-4">
+                            <div class="space-y-4">
+                                <!-- Operator Greetings banner -->
+                                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+                                    <div class="w-10 h-10 rounded-full brand-green-bg text-white flex items-center justify-center text-sm font-black">
+                                        OP
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] brand-green-text font-bold uppercase tracking-wider">HJI Center Pickwall</div>
+                                        <h3 class="text-xs font-extrabold text-[#1A434E]">Active Handheld Session</h3>
+                                    </div>
+                                </div>
+
+                                <div class="text-center py-1">
+                                    <p class="text-xs text-[#5F7880] font-bold">Select Active Warehouse Module</p>
+                                </div>
+
+                                <!-- Screen Nav buttons -->
+                                <div class="space-y-3">
+                                    <!-- Menu: Order Fulfillment -->
+                                    <button onclick="navigateTo('view-fulfillment')" class="w-full bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-xl text-left transition flex items-center gap-4 group shadow-sm">
+                                        <div class="w-10 h-10 rounded-lg bg-teal-50 text-[#1A434E] flex items-center justify-center text-lg font-bold">
+                                            <i class="fa-solid fa-cart-shopping"></i>
+                                        </div>
+                                        <div class="flex-grow">
+                                            <h4 class="text-xs font-black brand-teal-text uppercase tracking-wider">Order Fulfillment</h4>
+                                            <p class="text-[10px] text-[#5F7880] mt-0.5">Map order totes on the put wall grid</p>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-[#1A434E]/50 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+                                    </button>
+
+                                    <!-- Menu: Material Inward -->
+                                    <button onclick="navigateTo('view-inward')" class="w-full bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-xl text-left transition flex items-center gap-4 group shadow-sm">
+                                        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">
+                                            <i class="fa-solid fa-basket-shopping"></i>
+                                        </div>
+                                        <div class="flex-grow">
+                                            <h4 class="text-xs font-black brand-teal-text uppercase tracking-wider">Material Inwards</h4>
+                                            <p class="text-[10px] text-[#5F7880] mt-0.5">Scan details &amp; slot for storage</p>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-[#1A434E]/50 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+                                    </button>
+
+                                    <!-- Menu: Cycle Count -->
+                                    <button onclick="navigateTo('view-cycle')" class="w-full bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-xl text-left transition flex items-center gap-4 group shadow-sm">
+                                        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">
+                                            <i class="fa-solid fa-clock-rotate-left"></i>
+                                        </div>
+                                        <div class="flex-grow">
+                                            <h4 class="text-xs font-black brand-teal-text uppercase tracking-wider">Cycle Count</h4>
+                                            <p class="text-[10px] text-[#5F7880] mt-0.5">Audit inventory counts at the slots</p>
+                                        </div>
+                                        <i class="fa-solid fa-chevron-right text-xs text-[#1A434E]/50 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-t border-slate-200 pt-3 flex justify-between items-center text-[10px] text-slate-400 font-bold">
+                                <button onclick="handleLogout()" class="text-red-500 hover:text-red-600 transition font-bold">
+                                    <i class="fa-solid fa-power-off mr-1.5"></i> Log Out
+                                </button>
+                                <span>SSO SECURED</span>
+                            </div>
+                        </div>
+
+                        <!-- VIEW 3: ORDER FULFILLMENT -->
+                        <div id="view-fulfillment" class="hidden flex-grow flex flex-col justify-between p-4 space-y-4">
+                            <div class="space-y-3">
+                                <!-- Top Breadcrumb Action (Slate themed) -->
+                                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                                    <button onclick="navigateTo('view-home')" class="text-xs text-[#1A434E] font-bold hover:text-black flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                                        <i class="fa-solid fa-house"></i> Home
+                                    </button>
+                                    <span class="text-xs font-black uppercase tracking-wide text-[#1A434E]">Put Wall Mapping</span>
+                                </div>
+
+                                <!-- Information Note on PTL Down / AIO rule (Mimics orange alert state) -->
+                                <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex items-start gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-xs shrink-0"></i>
+                                    <p class="text-[10px] text-amber-800 font-semibold leading-normal">
+                                        Pick tasks are acknowledged on the central workstation. In case of PTL down, walk to AIO to confirm.
+                                    </p>
+                                </div>
+
+                                <div class="flex justify-between items-center px-0.5">
+                                    <span class="text-xs font-bold text-[#1A434E]">Put Wall Layout Status</span>
+                                    <span class="text-[9px] bg-[#1A434E] text-white px-1.5 py-0.5 rounded font-mono font-bold">2 × 2 GRID</span>
+                                </div>
+
+                                <!-- 2x2 Wall Grid to mimic physical layout -->
+                                <div class="grid grid-cols-2 gap-3" id="putwall-container">
+                                    <!-- Dynamic elements mapped in state and script -->
+                                </div>
+                            </div>
+
+                            <!-- Mockup info footer -->
+                            <div class="bg-white rounded-xl p-3 text-center border border-slate-200 shadow-sm">
+                                <p class="text-[10px] text-[#5F7880] leading-relaxed font-semibold">
+                                    <i class="fa-solid fa-circle-info mr-1 text-teal-600"></i> Tap any unmapped Wall unit above to scan and link order totes on the put wall.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- VIEW 4: MATERIAL INWARD -->
+                        <div id="view-inward" class="hidden flex-grow flex flex-col justify-between p-4 space-y-4">
+                            <div class="space-y-3">
+                                <!-- Top Breadcrumb Action -->
+                                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                                    <button onclick="navigateTo('view-home')" class="text-xs text-[#1A434E] font-bold hover:text-black flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                                        <i class="fa-solid fa-house"></i> Home
+                                    </button>
+                                    <span class="text-xs font-black uppercase tracking-wide brand-green-text">Material Inwards</span>
+                                </div>
+
+                                <!-- Input Fields container -->
+                                <div class="space-y-2.5">
+                                    <!-- Location ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">1. Location / Slot ID</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-scan-loc">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-location-dot"></i></span>
+                                            <input type="text" id="inward-loc" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan/enter slot">
+                                            <button onclick="focusFieldAndSet('inward-loc', 'LOC-A3-04')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- SKU ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">2. SKU ID</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-scan-sku">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-tag"></i></span>
+                                            <input type="text" id="inward-sku" oninput="handleSkuInwardInput()" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan SKU code">
+                                            <button onclick="focusFieldAndSet('inward-sku', 'SKU-7730219')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bin ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">3. Bin ID</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-scan-bin">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-cubes"></i></span>
+                                            <input type="text" id="inward-bin" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan Bin ID">
+                                            <button onclick="focusFieldAndSet('inward-bin', 'BIN-9921')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Horizontal Grid for Qty & Prefilled Batch ID -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <div class="flex justify-between mb-1 px-0.5">
+                                                <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">4. Quantity</label>
+                                                <span class="text-[9px] text-[#5F7880] font-bold">Pending: <span id="pending-qty-badge" class="brand-green-text font-black">12</span></span>
+                                            </div>
+                                            <div class="relative">
+                                                <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-calculator"></i></span>
+                                                <input type="number" id="inward-qty" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-mono font-bold shadow-sm" placeholder="12" value="12">
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div class="flex justify-between mb-1 px-0.5">
+                                                <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">5. Batch ID</label>
+                                                <span class="text-[9px] brand-green-text font-bold" id="batch-fill-status">Auto-query</span>
+                                            </div>
+                                            <div class="relative">
+                                                <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-barcode"></i></span>
+                                                <input type="text" id="inward-batch" readonly class="w-full bg-slate-100 border border-slate-200 text-[#5F7880] rounded-lg py-2 pl-8 text-xs font-mono focus:outline-none select-none shadow-sm" placeholder="Auto-filled">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action button in premium brand teal -->
+                            <div class="pt-2">
+                                <button onclick="triggerInwardVerification()" class="w-full brand-teal-bg hover:bg-teal-900 active:bg-teal-950 text-white font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-teal-900/10 transition-all uppercase tracking-wider">
+                                    <i class="fa-solid fa-basket-shopping"></i> Inward Bin
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- VIEW 5: CYCLE COUNT -->
+                        <div id="view-cycle" class="hidden flex-grow flex flex-col justify-between p-4 space-y-4">
+                            <div class="space-y-3">
+                                <!-- Top Breadcrumb Action -->
+                                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                                    <button onclick="navigateTo('view-home')" class="text-xs text-[#1A434E] font-bold hover:text-black flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                                        <i class="fa-solid fa-house"></i> Home
+                                    </button>
+                                    <span class="text-xs font-black uppercase tracking-wide brand-green-text">Cycle Count</span>
+                                </div>
+
+                                <!-- Input Fields container -->
+                                <div class="space-y-2.5">
+                                    <!-- Location ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">1. Location Slot</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-cycle-loc">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-location-dot"></i></span>
+                                            <input type="text" id="cycle-loc" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan location">
+                                            <button onclick="focusFieldAndSet('cycle-loc', 'LOC-B1-12')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- SKU ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">2. SKU ID</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-cycle-sku">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-tag"></i></span>
+                                            <input type="text" id="cycle-sku" oninput="handleSkuCycleInput()" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan SKU barcode">
+                                            <button onclick="focusFieldAndSet('cycle-sku', 'SKU-1140921')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bin ID Field -->
+                                    <div>
+                                        <div class="flex justify-between mb-1 px-0.5">
+                                            <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">3. Bin ID</label>
+                                            <span class="text-[9px] brand-green-text uppercase font-bold" id="lbl-cycle-bin">Waiting Laser...</span>
+                                        </div>
+                                        <div class="relative">
+                                            <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-cubes"></i></span>
+                                            <input type="text" id="cycle-bin" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-16 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-sm" placeholder="Scan Bin ID">
+                                            <button onclick="focusFieldAndSet('cycle-bin', 'BIN-4402')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[10px] text-[#1A434E] border border-slate-300 font-bold px-2 py-1 rounded">MOCK</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Grid for Qty Counted -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <div class="flex justify-between mb-1 px-0.5">
+                                                <label class="text-[10px] font-extrabold uppercase text-[#1A434E] tracking-wide">4. Qty Counted</label>
+                                                <span class="text-[9px] text-[#5F7880] font-bold">Original: <span class="brand-green-text font-bold">5</span></span>
+                                            </div>
+                                            <div class="relative flex items-center">
+                                                <span class="absolute left-3 text-slate-400 text-xs"><i class="fa-solid fa-calculator"></i></span>
+                                                <input type="number" id="cycle-qty" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-mono font-bold shadow-sm" placeholder="5" value="5">
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col justify-end">
+                                            <!-- Interactive quick adjustments -->
+                                            <div class="grid grid-cols-2 gap-1.5 h-9">
+                                                <button onclick="adjustCycleQty(-1)" class="bg-white hover:bg-slate-50 border border-slate-200 text-[#1A434E] font-extrabold text-sm rounded-lg shadow-sm">-</button>
+                                                <button onclick="adjustCycleQty(1)" class="bg-white hover:bg-slate-50 border border-slate-200 text-[#1A434E] font-extrabold text-sm rounded-lg shadow-sm">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Big Trigger Action Button -->
+                            <div class="pt-2">
+                                <button onclick="triggerCycleVerification()" class="w-full brand-teal-bg hover:bg-teal-900 active:bg-teal-950 text-white font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-teal-900/10 transition-all uppercase tracking-wider">
+                                    <i class="fa-solid fa-clipboard-check"></i> Confirm Cycle Count
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Screen Overlay dialog container (Light-themed overlays with subtle shadows) -->
+                    <div id="device-overlay" class="hidden absolute inset-0 bg-slate-900/40 backdrop-blur-sm flex flex-col justify-center p-6 z-40 animate-fade-in">
+                        
+                        <!-- POP-UP 1: ORDER WALL MAPPING FORM -->
+                        <div id="popup-mapping" class="hidden space-y-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-2xl">
+                            <div class="text-center">
+                                <div class="brand-teal-bg text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold mx-auto mb-2 shadow-md">
+                                    <i class="fa-solid fa-link"></i>
+                                </div>
+                                <h3 class="text-sm font-black text-[#1A434E]">Map Tote to Wall Unit <span id="map-wall-number" class="brand-green-text">2</span></h3>
+                                <p class="text-[10px] text-[#5F7880] mt-0.5 font-bold">Order ID: <span id="map-order-id" class="font-mono text-[#1A434E] font-black">#98433</span></p>
+                            </div>
+
+                            <div class="space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <div>
+                                    <div class="flex justify-between mb-1.5">
+                                        <label class="text-[10px] font-bold text-[#5F7880] uppercase tracking-wide">Scan Order Tote ID</label>
+                                        <span class="text-[9px] brand-green-text uppercase font-mono font-bold animate-pulse">Waiting Laser...</span>
+                                    </div>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2.5 text-slate-400 text-xs"><i class="fa-solid fa-truck-ramp-box"></i></span>
+                                        <input type="text" id="map-tote-id" class="w-full bg-white border border-slate-200 text-[#1A434E] rounded-lg py-2 pl-8 pr-14 text-xs font-mono focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="T-095C">
+                                        <button onclick="focusFieldAndSet('map-tote-id', 'T-095C')" class="absolute right-1 top-1 bg-slate-100 hover:bg-slate-200 text-[9px] text-[#1A434E] font-bold px-2 py-1 rounded border border-slate-300 shadow-sm">MOCK</button>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-[#5F7880] leading-normal font-semibold text-center">
+                                    Scan the physical barcode label on the tote. This link will auto-report to the put wall database.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <button onclick="closeDeviceOverlay()" class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition-all uppercase tracking-wide shadow-sm">
+                                    Cancel
+                                </button>
+                                <button onclick="confirmPutwallMapping()" class="w-full brand-teal-bg hover:bg-teal-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg shadow-teal-900/15 transition-all uppercase tracking-wide">
+                                    Confirm
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- POP-UP 2: MATERIAL INWARD CONFIRMATION MODAL -->
+                        <div id="popup-confirm-inward" class="hidden space-y-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-2xl">
+                            <div class="text-center">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 brand-green-text flex items-center justify-center text-lg font-bold mx-auto mb-2 border border-emerald-100 shadow-sm">
+                                    <i class="fa-solid fa-square-check"></i>
+                                </div>
+                                <h3 class="text-sm font-black text-[#1A434E]">Confirm Inward Details</h3>
+                                <p class="text-[10px] text-[#5F7880] mt-0.5 font-bold">Please verify the scanned assets physically placed</p>
+                            </div>
+
+                            <!-- Inward Detail Listing -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs font-mono text-[#1A434E]">
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Location Slot:</span>
+                                    <span class="font-bold" id="confirm-inward-loc">LOC-A3-04</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Bin ID:</span>
+                                    <span class="font-bold" id="confirm-inward-bin">BIN-9921</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">SKU Code:</span>
+                                    <span class="font-bold" id="confirm-inward-sku">SKU-7730219</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Batch ID:</span>
+                                    <span class="font-black brand-green-text" id="confirm-inward-batch">BAT-2026-X</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Inward Qty:</span>
+                                    <span class="font-black brand-green-text" id="confirm-inward-qty">12</span>
+                                </div>
+                            </div>
+
+                            <p class="text-[10px] text-[#5F7880] text-center italic font-bold">
+                                Pickstation untilts and awaits bot on confirmation.
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <button onclick="closeDeviceOverlay()" class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition-all uppercase tracking-wide shadow-sm">
+                                    Go Back
+                                </button>
+                                <button onclick="executeInwardSuccess()" class="w-full brand-teal-bg hover:bg-teal-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg shadow-teal-900/15 transition-all uppercase tracking-wide">
+                                    Confirm
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- POP-UP 3: CYCLE COUNT CONFIRMATION MODAL -->
+                        <div id="popup-confirm-cycle" class="hidden space-y-4 bg-white border border-slate-200 p-5 rounded-2xl shadow-2xl">
+                            <div class="text-center">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 brand-green-text flex items-center justify-center text-lg font-bold mx-auto mb-2 border border-emerald-100 shadow-sm">
+                                    <i class="fa-solid fa-arrows-spin"></i>
+                                </div>
+                                <h3 class="text-sm font-black text-[#1A434E]">Confirm Cycle Count</h3>
+                                <p class="text-[10px] text-[#5F7880] mt-0.5 font-bold">Ensure physical count matches database audit</p>
+                            </div>
+
+                            <!-- Cycle Detail Listing -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs font-mono text-[#1A434E]">
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Location Slot:</span>
+                                    <span class="font-bold" id="confirm-cycle-loc">LOC-B1-12</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Bin ID:</span>
+                                    <span class="font-bold" id="confirm-cycle-bin">BIN-4402</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">SKU Code:</span>
+                                    <span class="font-bold" id="confirm-cycle-sku">SKU-1140921</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Batch ID:</span>
+                                    <span class="font-black brand-green-text" id="confirm-cycle-batch">BAT-2026-Y</span>
+                                </div>
+                                <div class="p-2.5 flex justify-between">
+                                    <span class="text-[#5F7880] font-bold">Qty Counted:</span>
+                                    <span class="font-black brand-green-text" id="confirm-cycle-qty">5</span>
+                                </div>
+                            </div>
+
+                            <p class="text-[10px] text-[#5F7880] text-center italic font-bold">
+                                Pickstation untilts and awaits bot on confirmation.
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <button onclick="closeDeviceOverlay()" class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition-all uppercase tracking-wide shadow-sm">
+                                    Go Back
+                                </button>
+                                <button onclick="executeCycleSuccess()" class="w-full brand-teal-bg hover:bg-teal-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg shadow-teal-900/15 transition-all uppercase tracking-wide">
+                                    Confirm
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Android / Proprietary OS Virtual Navigation Bar -->
+                    <div class="w-full bg-white py-3 border-t border-slate-200 flex justify-around items-center text-slate-400 select-none z-30 shadow-inner">
+                        <button onclick="handleOsNavBack()" class="hover:text-slate-700 px-3 py-1 transition-all"><i class="fa-solid fa-chevron-left text-sm text-[#1A434E]"></i></button>
+                        <button onclick="navigateTo('view-home')" class="hover:text-slate-700 px-3 py-1 transition-all"><i class="fa-regular fa-circle text-xs text-[#1A434E]"></i></button>
+                        <button onclick="simulateGeneralScanButton()" class="brand-green-bg text-white w-12 h-5.5 rounded-full flex items-center justify-center text-[9px] font-black tracking-wider shadow-md shadow-emerald-500/15 animate-pulse">SCAN</button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- PRD Context Reference Panel -->
+    <section id="prd-reference" class="w-full bg-[#111C20] border-t border-[#1E2E35] py-6 px-6 mt-10 shadow-inner">
+        <div class="max-w-7xl mx-auto space-y-4">
+            <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-400"></i> PRD Specifications Alignment Verification
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-400">
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-[13px] flex items-center gap-1.5"><i class="fa-solid fa-cart-shopping brand-green-text"></i> 1. Order Fulfillment</h4>
+                    <p>Uses barcode scanning to map order totes on the put wall. Emulates a 2x2 square grid to mimic the physical put wall layout. Tapping any "required" layout opens an entry model for easy barcode integration. Supports optional hardware notifications reminding operators that pick tasks are acknowledged on central AIO PC screens.</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-[13px] flex items-center gap-1.5"><i class="fa-solid fa-basket-shopping brand-green-text"></i> 2. Material Inwards</h4>
+                    <p>Scans Slot, SKU, and Bin. Quantities are easily adjustable. The mock automatically queries and pre-fills the correct Batch ID (<span class="brand-green-text font-semibold font-mono">BAT-2026-X</span>) as soon as the SKU value is captured. Incorporates safety validation modals showing all collected data parameters before untitilting pickstations.</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-[13px] flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left brand-green-text"></i> 3. Cycle Count</h4>
+                    <p>Audits inventory parameters at target locations. Collects slot identifiers, SKU configurations, and Bin identifiers with prefilled quantity checks. The mock triggers a safety modal before clearing bot retrievals, adhering strictly to the same guardrails implemented on central workstation platforms.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Footer -->
+    <footer class="w-full bg-[#0B1519] border-t border-[#111C20] py-4 px-6 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Carte+ Handheld Platform. Styled dynamically to simulate the color theme in <strong>image_0b8ac3.png</strong>.</p>
+    </footer>
+
+    <!-- Front-End Interactive Script -->
+    <script>
+        // Global State management variables
+        const state = {
+            currentUser: null,
+            activeView: 'view-login',
+            lastView: 'view-login',
+            activePutwallTarget: null,
+            activeSystemMode: 'fulfillment', // 'fulfillment', 'inward', 'cycle'
+            putwallStatus: {
+                1: { order: '#98432', status: 'MAPPED', tote: 'T-091A' },
+                2: { order: '#98433', status: 'UNMAPPED', tote: '' },
+                3: { order: '#98434', status: 'MAPPED', tote: 'T-092B' },
+                4: { order: '#98435', status: 'UNMAPPED', tote: '' }
+            }
+        };
+
+        // Window onload initialization
+        window.onload = function() {
+            // Setup real-time clock simulation
+            updateClock();
+            setInterval(updateClock, 30000);
+            
+            // Set input defaults
+            resetForms();
+            
+            // Initial render of putwall
+            renderPutwallGrid();
+
+            // Set initial state of sidebar button groupings
+            updateSidebarControls('fulfillment');
+        };
+
+        // Update clock on screen
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            document.getElementById('clock').textContent = `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+        }
+
+        // Sidebar active mode controller
+        function setSystemMode(mode) {
+            if (!state.currentUser) {
+                showToast("System Locked", "Please log in first with Microsoft credentials.", "warning");
+                return;
+            }
+            
+            state.activeSystemMode = mode;
+            updateSidebarControls(mode);
+
+            // Sync phone viewport accordingly
+            if (mode === 'fulfillment') {
+                navigateTo('view-fulfillment');
+            } else if (mode === 'inward') {
+                navigateTo('view-inward');
+            } else if (mode === 'cycle') {
+                navigateTo('view-cycle');
+            }
+        }
+
+        // Updates the visuals of both the Mode Selectors and Barcode Scanners in Sidebar
+        function updateSidebarControls(mode) {
+            // 1. Reset all mode buttons in the control bar
+            const modes = ['fulfillment', 'inward', 'cycle'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`btn-mode-${m}`);
+                const dot = document.getElementById(`dot-mode-${m}`);
+                if (btn && dot) {
+                    btn.className = "flex items-center gap-3 w-full bg-[#18272D] hover:bg-[#1E3038] text-slate-300 px-3 py-2.5 rounded-lg border border-[#23373F] transition-all text-left";
+                    dot.className = "w-2.5 h-2.5 rounded-full bg-slate-600 shadow-inner block shrink-0";
+                }
+            });
+
+            // 2. Highlight active mode button
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            const activeDot = document.getElementById(`dot-mode-${mode}`);
+            if (activeBtn && activeDot) {
+                activeBtn.className = "flex items-center gap-3 w-full bg-[#1C363D] border-emerald-500/80 text-white px-3 py-2.5 rounded-lg border-2 transition-all text-left shadow-lg shadow-emerald-500/5";
+                activeDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-inner block shrink-0 animate-pulse";
+            }
+
+            // 3. Filter enable/disable scan barcode button groups
+            const grpFulfillment = document.getElementById('barcode-grp-fulfillment');
+            const grpInward = document.getElementById('barcode-grp-inward');
+            const grpCycle = document.getElementById('barcode-grp-cycle');
+
+            // Apply opacity and disable pointer events
+            if (mode === 'fulfillment') {
+                toggleGroupActiveState(grpFulfillment, true);
+                toggleGroupActiveState(grpInward, false);
+                toggleGroupActiveState(grpCycle, false);
+            } else if (mode === 'inward') {
+                toggleGroupActiveState(grpFulfillment, false);
+                toggleGroupActiveState(grpInward, true);
+                toggleGroupActiveState(grpCycle, false);
+            } else if (mode === 'cycle') {
+                toggleGroupActiveState(grpFulfillment, false);
+                toggleGroupActiveState(grpInward, false);
+                toggleGroupActiveState(grpCycle, true);
+            } else {
+                // If on login or home, dim all scanner button helpers
+                toggleGroupActiveState(grpFulfillment, false);
+                toggleGroupActiveState(grpInward, false);
+                toggleGroupActiveState(grpCycle, false);
+            }
+        }
+
+        // Helper function to turn on/off barcode scan blocks
+        function toggleGroupActiveState(groupElement, isActive) {
+            if (!groupElement) return;
+            if (isActive) {
+                groupElement.classList.remove('opacity-30', 'pointer-events-none');
+                groupElement.classList.add('opacity-100');
+            } else {
+                groupElement.classList.remove('opacity-100');
+                groupElement.classList.add('opacity-30', 'pointer-events-none');
+            }
+        }
+
+        // Navigation Controller
+        function navigateTo(viewId) {
+            // Guardrail: Force Azure authorization login
+            if (!state.currentUser && viewId !== 'view-login') {
+                showToast("Access Denied", "Please authenticate via Microsoft Azure before accessing dashboard modules.", "error");
+                return;
+            }
+
+            // Save historical view
+            state.lastView = state.activeView;
+
+            // Hide all views
+            const views = ['view-login', 'view-home', 'view-fulfillment', 'view-inward', 'view-cycle'];
+            views.forEach(v => {
+                document.getElementById(v).classList.add('hidden');
+            });
+
+            // Show target view
+            document.getElementById(viewId).classList.remove('hidden');
+            state.activeView = viewId;
+
+            // Close any open overlays
+            closeDeviceOverlay();
+
+            // Sync the control bar state representation
+            if (viewId === 'view-fulfillment') {
+                state.activeSystemMode = 'fulfillment';
+                updateSidebarControls('fulfillment');
+            } else if (viewId === 'view-inward') {
+                state.activeSystemMode = 'inward';
+                updateSidebarControls('inward');
+            } else if (viewId === 'view-cycle') {
+                state.activeSystemMode = 'cycle';
+                updateSidebarControls('cycle');
+            } else if (viewId === 'view-home') {
+                // Dim helper barcodes while on home dashboard
+                updateSidebarControls('home');
+            }
+
+            // Update mode indicator tags on screen header
+            const modeTag = document.getElementById('app-mode-tag');
+            if (viewId === 'view-login') {
+                modeTag.textContent = "AZURE GATE";
+                modeTag.className = "text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-[#1A434E] font-mono font-bold";
+            } else if (viewId === 'view-home') {
+                modeTag.textContent = "PORTAL HOME";
+                modeTag.className = "text-[9px] bg-slate-100 px-1.5 py-0.5 rounded text-[#1A434E] font-mono font-bold";
+            } else {
+                modeTag.textContent = "ACTIVE FLOW";
+                modeTag.className = "text-[9px] bg-emerald-50 px-1.5 py-0.5 rounded text-emerald-600 font-mono font-bold";
+            }
+        }
+
+        // Android virtual back key handler
+        function handleOsNavBack() {
+            if (state.activeView === 'view-home' || state.activeView === 'view-login') {
+                return; // Top hierarchies
+            }
+            navigateTo('view-home');
+        }
+
+        // Reset inputs on mock actions
+        function resetForms() {
+            // Inward
+            document.getElementById('inward-loc').value = '';
+            document.getElementById('inward-sku').value = '';
+            document.getElementById('inward-bin').value = '';
+            document.getElementById('inward-qty').value = '12';
+            document.getElementById('inward-batch').value = '';
+            document.getElementById('batch-fill-status').textContent = "Auto-query";
+            document.getElementById('batch-fill-status').className = "text-[9px] text-[#5F7880] font-semibold";
+
+            // Cycle
+            document.getElementById('cycle-loc').value = '';
+            document.getElementById('cycle-sku').value = '';
+            document.getElementById('cycle-bin').value = '';
+            document.getElementById('cycle-qty').value = '5';
+            
+            // Scan state trackers reset
+            document.getElementById('lbl-scan-loc').textContent = "Waiting Laser...";
+            document.getElementById('lbl-scan-loc').className = "text-[9px] text-slate-400 uppercase font-bold";
+            document.getElementById('lbl-scan-sku').textContent = "Waiting Laser...";
+            document.getElementById('lbl-scan-sku').className = "text-[9px] text-slate-400 uppercase font-bold";
+            document.getElementById('lbl-scan-bin').textContent = "Waiting Laser...";
+            document.getElementById('lbl-scan-bin').className = "text-[9px] text-slate-400 uppercase font-bold";
+
+            document.getElementById('lbl-cycle-loc').textContent = "Waiting Laser...";
+            document.getElementById('lbl-cycle-loc').className = "text-[9px] text-slate-400 uppercase font-bold";
+            document.getElementById('lbl-cycle-sku').textContent = "Waiting Laser...";
+            document.getElementById('lbl-cycle-sku').className = "text-[9px] text-slate-400 uppercase font-bold";
+            document.getElementById('lbl-cycle-bin').textContent = "Waiting Laser...";
+            document.getElementById('lbl-cycle-bin').className = "text-[9px] text-slate-400 uppercase font-bold";
+        }
+
+        // Secure Login Trigger
+        function handleLogin() {
+            const emailInput = document.getElementById('login-email').value;
+            if (!emailInput || !emailInput.includes('@')) {
+                showToast("Authentication Error", "Please supply a valid Microsoft organization email.", "error");
+                return;
+            }
+
+            state.currentUser = "OP-12";
+            document.getElementById('current-user-tag').textContent = "HJI.OP-12";
+            document.getElementById('current-user-tag').className = "text-[11px] font-mono font-extrabold brand-green-text";
+            
+            showToast("Login Successful", "Signed in safely with Azure credentials.", "success");
+            navigateTo('view-home');
+        }
+
+        // Log out Trigger
+        function handleLogout() {
+            state.currentUser = null;
+            document.getElementById('current-user-tag').textContent = "UNAUTHORIZED";
+            document.getElementById('current-user-tag').className = "text-[11px] font-mono font-bold text-slate-400";
+            resetForms();
+            showToast("Logged Out", "You have terminated your Azure handheld session.", "info");
+            navigateTo('view-login');
+        }
+
+        // Helper to focus field and mock typing instantly
+        function focusFieldAndSet(fieldId, value) {
+            const input = document.getElementById(fieldId);
+            input.value = value;
+            input.focus();
+            
+            // Setup label triggers
+            if (fieldId.includes('loc')) {
+                const tag = fieldId === 'inward-loc' ? 'lbl-scan-loc' : 'lbl-cycle-loc';
+                document.getElementById(tag).textContent = "CAPTURED";
+                document.getElementById(tag).className = "text-[9px] brand-green-text uppercase font-bold";
+            }
+            if (fieldId.includes('bin')) {
+                const tag = fieldId === 'inward-bin' ? 'lbl-scan-bin' : 'lbl-cycle-bin';
+                document.getElementById(tag).textContent = "CAPTURED";
+                document.getElementById(tag).className = "text-[9px] brand-green-text uppercase font-bold";
+            }
+
+            // Trigger customized logic if SKU is prefilled
+            if (fieldId === 'inward-sku') {
+                handleSkuInwardInput();
+            }
+            if (fieldId === 'cycle-sku') {
+                handleSkuCycleInput();
+            }
+        }
+
+        // Barcode emulator action from sidebar
+        function simulateScan(barcode) {
+            if (!state.currentUser) {
+                showToast("System Locked", "Cannot execute barcodes while authorization is pending.", "error");
+                return;
+            }
+
+            // Determine focus state and append to correct inputs based on Active view
+            let filled = false;
+            const useTab = document.getElementById('tab-suffix').checked;
+
+            // Flash LED for scan indicator feedback
+            flashScanLed();
+
+            // IF INWARD VIEW
+            if (state.activeView === 'view-inward') {
+                const loc = document.getElementById('inward-loc');
+                const sku = document.getElementById('inward-sku');
+                const bin = document.getElementById('inward-bin');
+
+                if (barcode.startsWith('LOC-') && !loc.value) {
+                    loc.value = barcode;
+                    filled = true;
+                    document.getElementById('lbl-scan-loc').textContent = "CAPTURED";
+                    document.getElementById('lbl-scan-loc').className = "text-[9px] brand-green-text uppercase font-bold";
+                    showToast("Barcode Scanned", `Location recorded: ${barcode}`, "success");
+                    if (useTab) sku.focus();
+                } else if (barcode.startsWith('SKU-') && !sku.value) {
+                    sku.value = barcode;
+                    filled = true;
+                    handleSkuInwardInput();
+                    showToast("Barcode Scanned", `SKU recorded: ${barcode}`, "success");
+                    if (useTab) bin.focus();
+                } else if (barcode.startsWith('BIN-') && !bin.value) {
+                    bin.value = barcode;
+                    filled = true;
+                    document.getElementById('lbl-scan-bin').textContent = "CAPTURED";
+                    document.getElementById('lbl-scan-bin').className = "text-[9px] brand-green-text uppercase font-bold";
+                    showToast("Barcode Scanned", `Bin ID recorded: ${barcode}`, "success");
+                    if (useTab) document.getElementById('inward-qty').focus();
+                } else {
+                    // Try to fill whichever is empty next
+                    if (!loc.value) {
+                        loc.value = barcode;
+                        document.getElementById('lbl-scan-loc').textContent = "CAPTURED";
+                        document.getElementById('lbl-scan-loc').className = "text-[9px] brand-green-text uppercase font-bold";
+                        filled = true;
+                    } else if (!sku.value) {
+                        sku.value = barcode;
+                        handleSkuInwardInput();
+                        filled = true;
+                    } else if (!bin.value) {
+                        bin.value = barcode;
+                        document.getElementById('lbl-scan-bin').textContent = "CAPTURED";
+                        document.getElementById('lbl-scan-bin').className = "text-[9px] brand-green-text uppercase font-bold";
+                        filled = true;
+                    }
+                }
+            }
+
+            // IF CYCLE COUNT VIEW
+            else if (state.activeView === 'view-cycle') {
+                const loc = document.getElementById('cycle-loc');
+                const sku = document.getElementById('cycle-sku');
+                const bin = document.getElementById('cycle-bin');
+
+                if (barcode.startsWith('LOC-') && !loc.value) {
+                    loc.value = barcode;
+                    filled = true;
+                    document.getElementById('lbl-cycle-loc').textContent = "CAPTURED";
+                    document.getElementById('lbl-cycle-loc').className = "text-[9px] brand-green-text uppercase font-bold";
+                    showToast("Barcode Scanned", `Location recorded: ${barcode}`, "success");
+                    if (useTab) sku.focus();
+                } else if (barcode.startsWith('SKU-') && !sku.value) {
+                    sku.value = barcode;
+                    filled = true;
+                    handleSkuCycleInput();
+                    showToast("Barcode Scanned", `SKU recorded: ${barcode}`, "success");
+                    if (useTab) bin.focus();
+                } else if (barcode.startsWith('BIN-') && !bin.value) {
+                    bin.value = barcode;
+                    filled = true;
+                    document.getElementById('lbl-cycle-bin').textContent = "CAPTURED";
+                    document.getElementById('lbl-cycle-bin').className = "text-[9px] brand-green-text uppercase font-bold";
+                    showToast("Barcode Scanned", `Bin ID recorded: ${barcode}`, "success");
+                    if (useTab) document.getElementById('cycle-qty').focus();
+                } else {
+                    if (!loc.value) {
+                        loc.value = barcode;
+                        document.getElementById('lbl-cycle-loc').textContent = "CAPTURED";
+                        document.getElementById('lbl-cycle-loc').className = "text-[9px] brand-green-text uppercase font-bold";
+                        filled = true;
+                    } else if (!sku.value) {
+                        sku.value = barcode;
+                        handleSkuCycleInput();
+                        filled = true;
+                    } else if (!bin.value) {
+                        bin.value = barcode;
+                        document.getElementById('lbl-cycle-bin').textContent = "CAPTURED";
+                        document.getElementById('lbl-cycle-bin').className = "text-[9px] brand-green-text uppercase font-bold";
+                        filled = true;
+                    }
+                }
+            }
+
+            // IF FULFILLMENT OVERLAY IS OPEN
+            else if (state.activeView === 'view-fulfillment' && !document.getElementById('device-overlay').classList.contains('hidden')) {
+                if (barcode.startsWith('TOTE-') || barcode.startsWith('BIN-') || barcode.length < 10) {
+                    // Normalize mock code to clean display string
+                    const displayCode = barcode.replace('TOTE-', 'T-');
+                    document.getElementById('map-tote-id').value = displayCode;
+                    filled = true;
+                    showToast("Barcode Scanned", `Tote ID identified: ${displayCode}`, "success");
+                }
+            }
+
+            if (!filled) {
+                showToast("Scanner Warning", "No matching empty field found to focus this specific barcode type.", "warning");
+            }
+        }
+
+        // Simulate physical device Orange side-trigger key
+        function simulateGeneralScanButton() {
+            if (!state.currentUser) {
+                showToast("Device locked", "Please log in first via secure Azure gate.", "warning");
+                return;
+            }
+            flashScanLed();
+
+            // Provide a randomized context fill to assist testing
+            if (state.activeView === 'view-inward') {
+                const loc = document.getElementById('inward-loc');
+                const sku = document.getElementById('inward-sku');
+                const bin = document.getElementById('inward-bin');
+                if (!loc.value) simulateScan('LOC-A3-04');
+                else if (!sku.value) simulateScan('SKU-7730219');
+                else if (!bin.value) simulateScan('BIN-9921');
+                else showToast("Laser Fired", "All fields filled.", "info");
+            } else if (state.activeView === 'view-cycle') {
+                const loc = document.getElementById('cycle-loc');
+                const sku = document.getElementById('cycle-sku');
+                const bin = document.getElementById('cycle-bin');
+                if (!loc.value) simulateScan('LOC-B1-12');
+                else if (!sku.value) simulateScan('SKU-1140921');
+                else if (!bin.value) simulateScan('BIN-4402');
+                else showToast("Laser Fired", "All fields filled.", "info");
+            } else if (state.activeView === 'view-fulfillment' && !document.getElementById('device-overlay').classList.contains('hidden')) {
+                simulateScan('TOTE-552X');
+            } else {
+                showToast("Laser Fired", "No active input context selected on device screen.", "info");
+            }
+        }
+
+        // Flash red LED on scanning
+        function flashScanLed() {
+            const led = document.getElementById('status-led-scan');
+            led.classList.remove('bg-slate-800');
+            led.classList.add('bg-red-500');
+            setTimeout(() => {
+                led.classList.remove('bg-red-500');
+                led.classList.add('bg-slate-800');
+            }, 350);
+        }
+
+        // Material Inward SKU field input watcher
+        function handleSkuInwardInput() {
+            const skuVal = document.getElementById('inward-sku').value.trim();
+            const batchInput = document.getElementById('inward-batch');
+            const batchStatus = document.getElementById('batch-fill-status');
+            const skuLabel = document.getElementById('lbl-scan-sku');
+
+            if (skuVal.length > 3) {
+                // Prefill as soon as SKU is filled (Backend emulation)
+                batchInput.value = "BAT-2026-X";
+                batchStatus.textContent = "VERIFIED";
+                batchStatus.className = "text-[9px] brand-green-text font-black";
+                skuLabel.textContent = "CAPTURED";
+                skuLabel.className = "text-[9px] brand-green-text uppercase font-bold";
+            } else {
+                batchInput.value = "";
+                batchStatus.textContent = "Auto-query";
+                batchStatus.className = "text-[9px] text-[#5F7880] font-semibold";
+                skuLabel.textContent = "Waiting Laser...";
+                skuLabel.className = "text-[9px] text-slate-400 uppercase font-bold";
+            }
+        }
+
+        // Cycle Count SKU watcher
+        function handleSkuCycleInput() {
+            const skuVal = document.getElementById('cycle-sku').value.trim();
+            const skuLabel = document.getElementById('lbl-cycle-sku');
+
+            if (skuVal.length > 3) {
+                skuLabel.textContent = "CAPTURED";
+                skuLabel.className = "text-[9px] brand-green-text uppercase font-bold";
+            } else {
+                skuLabel.textContent = "Waiting Laser...";
+                skuLabel.className = "text-[9px] text-slate-400 uppercase font-bold";
+            }
+        }
+
+        // Incrementor/Decrementor for cycle qty
+        function adjustCycleQty(diff) {
+            const input = document.getElementById('cycle-qty');
+            let val = parseInt(input.value) || 0;
+            val = Math.max(0, val + diff);
+            input.value = val;
+        }
+
+        // Putwall mapping trigger
+        function openPutwallMappingModal(wallNum, orderId) {
+            state.activePutwallTarget = wallNum;
+            document.getElementById('map-wall-number').textContent = wallNum;
+            document.getElementById('map-order-id').textContent = orderId;
+            document.getElementById('map-tote-id').value = '';
+
+            // Render modal
+            document.getElementById('device-overlay').classList.remove('hidden');
+            document.getElementById('popup-mapping').classList.remove('hidden');
+            document.getElementById('popup-confirm-inward').classList.add('hidden');
+            document.getElementById('popup-confirm-cycle').classList.add('hidden');
+        }
+
+        // Confirm Putwall mapping
+        function confirmPutwallMapping() {
+            const toteVal = document.getElementById('map-tote-id').value.trim();
+            if (!toteVal) {
+                showToast("Validation Error", "Please scan or enter an Order Tote ID to establish put wall links.", "warning");
+                return;
+            }
+
+            // Update state
+            state.putwallStatus[state.activePutwallTarget].status = "MAPPED";
+            state.putwallStatus[state.activePutwallTarget].tote = toteVal;
+
+            // Re-render Put wall grid dynamically
+            renderPutwallGrid();
+
+            showToast("Wall Mapped", `Successfully linked ${toteVal} to Wall unit ${state.activePutwallTarget}.`, "success");
+            closeDeviceOverlay();
+        }
+
+        // Re-render 2x2 Putwall Grid dynamically based on State
+        function renderPutwallGrid() {
+            const container = document.getElementById('putwall-container');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 4; i++) {
+                const wall = state.putwallStatus[i];
+                if (wall.status === 'MAPPED') {
+                    container.innerHTML += `
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden shadow-sm">
+                            <div class="absolute top-0 right-0 bg-emerald-50 text-emerald-600 border-l border-b border-emerald-100 text-[8px] font-black px-2.5 py-1 rounded-bl uppercase font-mono tracking-wide">Mapped</div>
+                            <div>
+                                <span class="text-[9px] text-[#5F7880] uppercase font-mono font-bold">Wall Slot ${i}</span>
+                                <h4 class="text-xs font-black text-[#1A434E] mt-1">Order ${wall.order}</h4>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[11px] font-mono font-black brand-green-text">
+                                <i class="fa-solid fa-barcode text-xs"></i> ${wall.tote}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML += `
+                        <div onclick="openPutwallMappingModal(${i}, '${wall.order}')" class="bg-white border-2 border-dashed border-slate-200 hover:border-emerald-500/50 rounded-2xl p-4 flex flex-col justify-between h-28 cursor-pointer group transition bg-gradient-to-br hover:from-white hover:to-emerald-50/[0.04] shadow-sm">
+                            <div class="flex justify-between items-start">
+                                <span class="text-[9px] text-slate-400 uppercase font-mono font-bold group-hover:text-[#1A434E]">Wall Slot ${i}</span>
+                                <span class="bg-amber-50 text-amber-600 border border-amber-100 text-[8px] font-bold px-2 py-0.5 rounded uppercase font-mono tracking-wide">Required</span>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-[#1A434E]">Order ${wall.order}</h4>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs text-emerald-600 font-extrabold group-hover:underline">
+                                <i class="fa-solid fa-link text-xs"></i> Map Order Tote
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Material Inward Validation Logic
+        function triggerInwardVerification() {
+            const loc = document.getElementById('inward-loc').value.trim();
+            const sku = document.getElementById('inward-sku').value.trim();
+            const bin = document.getElementById('inward-bin').value.trim();
+            const qty = document.getElementById('inward-qty').value.trim();
+            const batch = document.getElementById('inward-batch').value.trim();
+
+            // Guardrails: Complete all scanning parameters before inward confirm
+            if (!loc || !sku || !bin || !qty || !batch) {
+                showToast("Missing Scans", "Guardrail Check: Complete all scanning parameters before confirmation.", "error");
+                return;
+            }
+
+            // Bind values to confirmation listing modal
+            document.getElementById('confirm-inward-loc').textContent = loc;
+            document.getElementById('confirm-inward-bin').textContent = bin;
+            document.getElementById('confirm-inward-sku').textContent = sku;
+            document.getElementById('confirm-inward-batch').textContent = batch;
+            document.getElementById('confirm-inward-qty').textContent = qty;
+
+            // Trigger Inward Confirmation overlay modal
+            document.getElementById('device-overlay').classList.remove('hidden');
+            document.getElementById('popup-confirm-inward').classList.remove('hidden');
+            document.getElementById('popup-mapping').classList.add('hidden');
+            document.getElementById('popup-confirm-cycle').classList.add('hidden');
+        }
+
+        // Executed once Inward confirmation dialog matches
+        function executeInwardSuccess() {
+            showToast("Inward Verified", "Inward updated successfully. Ready for next slot scan.", "success");
+            resetForms();
+            closeDeviceOverlay();
+            // Note: REMOVED navigateTo('view-home') to allow continuous operation on view-inward.
+        }
+
+        // Cycle count validation
+        function triggerCycleVerification() {
+            const loc = document.getElementById('cycle-loc').value.trim();
+            const sku = document.getElementById('cycle-sku').value.trim();
+            const bin = document.getElementById('cycle-bin').value.trim();
+            const qty = document.getElementById('cycle-qty').value.trim();
+
+            if (!loc || !sku || !bin || !qty) {
+                showToast("Guardrail Block", "Complete all audits & scanned counts before saving.", "error");
+                return;
+            }
+
+            // Bind to modal
+            document.getElementById('confirm-cycle-loc').textContent = loc;
+            document.getElementById('confirm-cycle-bin').textContent = bin;
+            document.getElementById('confirm-cycle-sku').textContent = sku;
+            document.getElementById('confirm-cycle-batch').textContent = "BAT-2026-Y"; // Mock database query result
+            document.getElementById('confirm-cycle-qty').textContent = qty;
+
+            // Render cycle modal overlay
+            document.getElementById('device-overlay').classList.remove('hidden');
+            document.getElementById('popup-confirm-cycle').classList.remove('hidden');
+            document.getElementById('popup-confirm-inward').classList.add('hidden');
+            document.getElementById('popup-mapping').classList.add('hidden');
+        }
+
+        // Execute success cycle verification
+        function executeCycleSuccess() {
+            showToast("Count Saved", "Cycle Count updated. Ready for next location scan.", "success");
+            resetForms();
+            closeDeviceOverlay();
+            // Note: REMOVED navigateTo('view-home') to allow continuous operation on view-cycle.
+        }
+
+        // General Overlay Dismissal
+        function closeDeviceOverlay() {
+            document.getElementById('device-overlay').classList.add('hidden');
+            document.getElementById('popup-mapping').classList.add('hidden');
+            document.getElementById('popup-confirm-inward').classList.add('hidden');
+            document.getElementById('popup-confirm-cycle').classList.add('hidden');
+        }
+
+        // Toast message engine (No Alerts)
+        let toastTimeout = null;
+        function showToast(title, body, type = 'info') {
+            const toast = document.getElementById('device-toast');
+            const tTitle = document.getElementById('toast-title');
+            const tBody = document.getElementById('toast-body');
+            const tIcon = document.getElementById('toast-icon');
+
+            tTitle.textContent = title;
+            tBody.textContent = body;
+
+            // Icon & border colors based on alert types (Styled on light backgrounds)
+            if (type === 'error') {
+                toast.className = "absolute top-14 left-4 right-4 bg-white border-l-4 border-red-500 p-3.5 rounded-xl shadow-xl flex items-start gap-2.5 z-50 transform translate-y-0 opacity-100 transition-all duration-300";
+                tIcon.className = "text-red-500 mt-0.5";
+                tIcon.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+            } else if (type === 'success') {
+                toast.className = "absolute top-14 left-4 right-4 bg-white border-l-4 border-emerald-500 p-3.5 rounded-xl shadow-xl flex items-start gap-2.5 z-50 transform translate-y-0 opacity-100 transition-all duration-300";
+                tIcon.className = "brand-green-text mt-0.5";
+                tIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i>`;
+            } else if (type === 'warning') {
+                toast.className = "absolute top-14 left-4 right-4 bg-white border-l-4 border-amber-500 p-3.5 rounded-xl shadow-xl flex items-start gap-2.5 z-50 transform translate-y-0 opacity-100 transition-all duration-300";
+                tIcon.className = "text-amber-500 mt-0.5";
+                tIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+            } else {
+                toast.className = "absolute top-14 left-4 right-4 bg-white border-l-4 border-[#1A434E] p-3.5 rounded-xl shadow-xl flex items-start gap-2.5 z-50 transform translate-y-0 opacity-100 transition-all duration-300";
+                tIcon.className = "text-[#1A434E] mt-0.5";
+                tIcon.innerHTML = `<i class="fa-solid fa-circle-info"></i>`;
+            }
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(dismissToast, 4500);
+        }
+
+        // Dismiss dynamic toast alerts
+        function dismissToast() {
+            const toast = document.getElementById('device-toast');
+            toast.className = "absolute top-14 left-4 right-4 bg-white border-l-4 border-[#1A434E] p-3 rounded-xl shadow-xl flex items-start gap-2.5 transform -translate-y-24 opacity-0 transition-all duration-300 ease-out z-50";
+        }
+
+        // Toggle PTL downtime warnings to test alternate UX pathways
+        function togglePtlInfo() {
+            const statusBox = document.getElementById('ptl-status-txt');
+            const active = document.getElementById('ptl-status').checked;
+            if (active) {
+                statusBox.textContent = "Fully Operational";
+                statusBox.className = "text-[10px] brand-green-text font-bold";
+                showToast("PTL System Ready", "Put-to-Light integrations are operational.", "success");
+            } else {
+                statusBox.textContent = "DOWNTIME ACTIVE";
+                statusBox.className = "text-[10px] text-red-500 font-bold animate-pulse";
+                showToast("Downtime Simulation", "PTL is simulated offline. Operators must use the workstation AIO PC to confirm picks.", "warning");
+            }
+        }
+    </script>
+</body>
+</html>
